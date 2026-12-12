@@ -5,6 +5,7 @@ import { sleep } from "../utils/animation.js";
 import { renderArray as renderArrayModule } from "../utils/arrayRenderer.js";
 import { updateStepDescription as updateStepModule } from "../utils/stepManager.js";
 import { showLegend as showLegendModule } from "../utils/stepManager.js";
+import { setButtonsDisabled as setButtonsDisabledModule } from "../utils/controls.js";
 
 console.log("Sorting Visualizer is connected!");
 
@@ -15,6 +16,7 @@ const visualizationLegend = document.getElementById("visualization-legend");
 const stepDescription = document.getElementById("strp-decscription");
 
 let array = [50, 100, 150, 80, 120];
+let isSorted = false;
 
 const generateButton = document.getElementById("generate-array");
 const bubbleSortButton = document.getElementById("bubble-sort");
@@ -54,6 +56,7 @@ function updateStepDescription(message) {
 
 // Generate a new random array
 generateButton.addEventListener("click", function() {
+    isSorted = false;
     array = [];
 
     for (let i = 0; i < 5; i++) {
@@ -66,14 +69,17 @@ generateButton.addEventListener("click", function() {
 
 // Disable and enable all buttons during sorting
 function setButtonsDisabled(disabled) {
-    generateButton.disabled = disabled;
-    bubbleSortButton.disabled = disabled;
-    selectionSortButton.disabled = disabled;
-    insertionSortButton.disabled = disabled;
+    setButtonsDisabledModule(disabled, [
+        generateButton,
+        bubbleSortButton,
+        selectionSortButton,
+        insertionSortButton
+    ]);
 }
 
 // Bubble Sort button
 bubbleSortButton.addEventListener("click", async function() {
+    if(isSorted) return;
     setButtonsDisabled(true);
     showLegend([
         { label : "Orange: Comparing elements", color: "#f97316"},
@@ -84,12 +90,14 @@ bubbleSortButton.addEventListener("click", async function() {
     const sortedArray = await bubbleSortModule(array, renderArray, updateStepDescription, sleep);
 
     renderArray(sortedArray, [], -1, sortedArray.length);
+    isSorted = true;
 
     setButtonsDisabled(false);
 });
 
 // Selection Sort button
 selectionSortButton.addEventListener("click", async function() {
+    if(isSorted) return;
     setButtonsDisabled(true);
 
     showLegend([
@@ -106,12 +114,14 @@ selectionSortButton.addEventListener("click", async function() {
     );
 
     renderArray(sortedArray, [], -1, sortedArray.length);
+    isSorted = true;
 
     setButtonsDisabled(false);
 });
 
 //Insertion Sort button
 insertionSortButton.addEventListener("click", async function(){
+    if(isSorted) return;
     setButtonsDisabled(true);
 
     showLegend([
@@ -130,6 +140,7 @@ insertionSortButton.addEventListener("click", async function(){
     );
 
     renderArray(sortedArray, [], -1, sortedArray.length);
+    isSorted = true;
 
     setButtonsDisabled(false);
 });
